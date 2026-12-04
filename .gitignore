@@ -1,0 +1,10 @@
+# tajné údaje
+.env
+# vstupní a výstupní data (neveřejná) – ve složce vstup zůstává jen README
+data/vstup/*
+!data/vstup/README.txt
+data/vystup/
+# Python
+__pycache__/
+*.pyc
+.venv/

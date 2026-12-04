@@ -1,0 +1,1195 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_INFINITY",
+      "label": "Infinity",
+      "description": "Zdroj dat Infinity (CSV ze složky data/vystup)",
+      "type": "datasource",
+      "pluginId": "yesoreyeram-infinity-datasource",
+      "pluginName": "Infinity"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "yesoreyeram-infinity-datasource",
+      "name": "Infinity",
+      "version": "2.0.0"
+    }
+  ],
+  "title": "Detail zařízení",
+  "uid": "syslog-zarizeni",
+  "editable": true,
+  "schemaVersion": 39,
+  "tags": [
+    "syslog",
+    "anomálie",
+    "MikroTik"
+  ],
+  "timezone": "browser",
+  "graphTooltip": 1,
+  "time": {
+    "from": "2026-02-24T00:00:00.000Z",
+    "to": "2026-06-09T00:00:00.000Z"
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "textbox",
+        "name": "adresa",
+        "label": "Adresa dat",
+        "query": "http://localhost:8000",
+        "current": {
+          "text": "http://localhost:8000",
+          "value": "http://localhost:8000"
+        },
+        "description": "Adresa, kde jsou dostupné výstupní CSV (python -m http.server 8000 --directory data/vystup)"
+      },
+      {
+        "type": "query",
+        "name": "router",
+        "label": "Router",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_INFINITY}"
+        },
+        "refresh": 1,
+        "sort": 0,
+        "includeAll": false,
+        "multi": false,
+        "current": {},
+        "options": [],
+        "description": "Routery seřazené podle závažnosti.",
+        "definition": "routery.csv",
+        "query": {
+          "queryType": "infinity",
+          "query": "",
+          "infinityQuery": {
+            "refId": "variable",
+            "type": "csv",
+            "source": "url",
+            "parser": "backend",
+            "format": "table",
+            "url": "${adresa}/routery.csv",
+            "url_options": {
+              "method": "GET",
+              "data": ""
+            },
+            "root_selector": "",
+            "columns": [
+              {
+                "selector": "router",
+                "text": "router",
+                "type": "string"
+              }
+            ],
+            "filters": []
+          }
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Zprávy",
+      "id": 1,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "description": "Počet všech zpráv z vybraného routeru.",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "csv",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${adresa}/routery.csv",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "router",
+              "text": "router",
+              "type": "string"
+            },
+            {
+              "selector": "zpravy",
+              "text": "Zprávy",
+              "type": "number"
+            }
+          ],
+          "filterExpression": "router == '${router}'"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "router": 0,
+              "Zprávy": 1
+            },
+            "excludeByName": {
+              "router": true
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Zprávy bez šumu",
+      "id": 2,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "description": "Zprávy routeru po vyřazení trvalého a známého šumu.",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "csv",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${adresa}/routery.csv",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "router",
+              "text": "router",
+              "type": "string"
+            },
+            {
+              "selector": "zpravy_bez_sumu",
+              "text": "Zprávy bez šumu",
+              "type": "number"
+            }
+          ],
+          "filterExpression": "router == '${router}'"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "router": 0,
+              "Zprávy bez šumu": 1
+            },
+            "excludeByName": {
+              "router": true
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Anomálie",
+      "id": 3,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "description": "Počet anomálií, které se týkají vybraného routeru.",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "csv",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${adresa}/routery.csv",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "router",
+              "text": "router",
+              "type": "string"
+            },
+            {
+              "selector": "anomalie",
+              "text": "Anomálie",
+              "type": "number"
+            }
+          ],
+          "filterExpression": "router == '${router}'"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "router": 0,
+              "Anomálie": 1
+            },
+            "excludeByName": {
+              "router": true
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Nejvyšší závažnost",
+      "id": 4,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "description": "Nejvyšší závažnost mezi anomáliemi routeru podle jazykového modelu (doporučení).",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "csv",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${adresa}/routery.csv",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "router",
+              "text": "router",
+              "type": "string"
+            },
+            {
+              "selector": "nejvyssi_zavaznost",
+              "text": "Nejvyšší závažnost",
+              "type": "string"
+            }
+          ],
+          "filterExpression": "router == '${router}'"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "router": 0,
+              "Nejvyšší závažnost": 1
+            },
+            "excludeByName": {
+              "router": true
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "noValue": "bez anomálií",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "nízká": {
+                  "color": "green",
+                  "index": 0
+                },
+                "střední": {
+                  "color": "yellow",
+                  "index": 1
+                },
+                "vysoká": {
+                  "color": "orange",
+                  "index": 2
+                },
+                "kritická": {
+                  "color": "red",
+                  "index": 3
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "empty",
+                "result": {
+                  "text": "bez anomálií",
+                  "index": 4
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": true
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Počet zpráv za hodinu podle šablony",
+      "id": 5,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "description": "Každý bod je počet zpráv dané šablony z vybraného routeru za jednu hodinu. Logaritmická osa.",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "csv",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${adresa}/agregace.csv",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "cas",
+              "text": "Čas",
+              "type": "timestamp"
+            },
+            {
+              "selector": "router",
+              "text": "router",
+              "type": "string"
+            },
+            {
+              "selector": "sablona",
+              "text": "sablona",
+              "type": "string"
+            },
+            {
+              "selector": "pocet",
+              "text": "Zpráv",
+              "type": "number"
+            }
+          ],
+          "filterExpression": "router == '${router}'"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Čas": 0,
+              "router": 1,
+              "sablona": 2,
+              "Zpráv": 3
+            },
+            "excludeByName": {
+              "router": true
+            },
+            "renameByName": {}
+          }
+        },
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "sablona"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "displayName": "${__field.labels.sablona}",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 11,
+            "showPoints": "always",
+            "lineWidth": 0,
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Šablony zpráv na routeru",
+      "id": 6,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "description": "Typy zpráv, které vybraný router posílal. Sloupec Šum: trvalý = opakuje se téměř každou hodinu, známý = poskytovatel ji označil za běžnou; takové zprávy se v tabulce zpráv nezobrazují.",
+      "gridPos": {
+        "h": 9,
+        "w": 10,
+        "x": 0,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "csv",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${adresa}/sablony_routery.csv",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "router",
+              "text": "router",
+              "type": "string"
+            },
+            {
+              "selector": "sablona",
+              "text": "Šablona",
+              "type": "string"
+            },
+            {
+              "selector": "pocet",
+              "text": "Zpráv",
+              "type": "number"
+            },
+            {
+              "selector": "prvni_vyskyt",
+              "text": "První výskyt",
+              "type": "timestamp"
+            },
+            {
+              "selector": "posledni_vyskyt",
+              "text": "Poslední výskyt",
+              "type": "timestamp"
+            },
+            {
+              "selector": "sum",
+              "text": "Šum",
+              "type": "string"
+            }
+          ],
+          "filterExpression": "router == '${router}'"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "router": 0,
+              "Šablona": 1,
+              "Zpráv": 2,
+              "První výskyt": 3,
+              "Poslední výskyt": 4,
+              "Šum": 5
+            },
+            "excludeByName": {
+              "router": true
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm"
+              },
+              {
+                "id": "custom.width",
+                "value": 135
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Zpráv"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Šum"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "transparent"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "trvalý": {
+                        "color": "#B4BEC8"
+                      },
+                      "známý": {
+                        "color": "#B4BEC8"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Šablona"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Zpráv",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "table",
+      "title": "Anomálie routeru",
+      "id": 7,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "description": "Anomálie vybraného routeru. Závažnost a příčinu doplnil jazykový model – jde o doporučení.",
+      "gridPos": {
+        "h": 9,
+        "w": 14,
+        "x": 10,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "csv",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${adresa}/anomalie_routery.csv",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "id",
+              "text": "ID",
+              "type": "string"
+            },
+            {
+              "selector": "cas_od",
+              "text": "Čas",
+              "type": "timestamp"
+            },
+            {
+              "selector": "router",
+              "text": "router",
+              "type": "string"
+            },
+            {
+              "selector": "typ_anomalie",
+              "text": "Typ anomálie",
+              "type": "string"
+            },
+            {
+              "selector": "sablona",
+              "text": "Šablona",
+              "type": "string"
+            },
+            {
+              "selector": "pocet",
+              "text": "Počet",
+              "type": "number"
+            },
+            {
+              "selector": "zavaznost_stupen",
+              "text": "Závažnost",
+              "type": "number"
+            },
+            {
+              "selector": "pricina",
+              "text": "Pravděpodobná příčina",
+              "type": "string"
+            }
+          ],
+          "filterExpression": "router == '${router}'"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "ID": 0,
+              "Čas": 1,
+              "router": 2,
+              "Typ anomálie": 3,
+              "Šablona": 4,
+              "Počet": 5,
+              "Závažnost": 6,
+              "Pravděpodobná příčina": 7
+            },
+            "excludeByName": {
+              "router": true
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm"
+              },
+              {
+                "id": "custom.width",
+                "value": 135
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Závažnost"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "nízká",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "2": {
+                        "text": "střední",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "3": {
+                        "text": "vysoká",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "4": {
+                        "text": "kritická",
+                        "color": "red",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Typ anomálie"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Počet"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Šablona"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 230
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pravděpodobná příčina"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "sortBy": [
+          {
+            "displayName": "Čas",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "table",
+      "title": "Zprávy routeru bez šumu",
+      "id": 8,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      },
+      "description": "Jednotlivé zprávy vybraného routeru bez trvalého a známého šumu (šum je vidět v grafu a v tabulce šablon).",
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "csv",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "${adresa}/zpravy_bez_sumu.csv",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "filters": [],
+          "columns": [
+            {
+              "selector": "cas",
+              "text": "Čas",
+              "type": "timestamp"
+            },
+            {
+              "selector": "router",
+              "text": "router",
+              "type": "string"
+            },
+            {
+              "selector": "kategorie",
+              "text": "Kategorie",
+              "type": "string"
+            },
+            {
+              "selector": "zprava",
+              "text": "Zpráva",
+              "type": "string"
+            },
+            {
+              "selector": "sablona",
+              "text": "Šablona",
+              "type": "string"
+            }
+          ],
+          "filterExpression": "router == '${router}'"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Čas": 0,
+              "router": 1,
+              "Kategorie": 2,
+              "Zpráva": 3,
+              "Šablona": 4
+            },
+            "excludeByName": {
+              "router": true
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm"
+              },
+              {
+                "id": "custom.width",
+                "value": 135
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kategorie"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Šablona"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 480
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Čas",
+            "desc": true
+          }
+        ]
+      }
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "version": 1,
+  "links": [
+    {
+      "title": "Přehled sítě",
+      "type": "link",
+      "url": "/d/syslog-anomalie",
+      "icon": "dashboard",
+      "keepTime": true,
+      "includeVars": false,
+      "asDropdown": false,
+      "targetBlank": false,
+      "tooltip": "",
+      "tags": []
+    }
+  ]
+}
