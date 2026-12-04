@@ -112,7 +112,7 @@ Pokud se jako nový typ zprávy opakovaně hlásí zpráva, která pro provoz ni
 | `test_api.py` | ověření přístupu k OpenAI API |
 | `grafana/` | definice dashboardů (JSON) a ukázkové snímky |
 | `ukazka/` | vymyšlená ukázková data a skript, který je vytváří |
-| `data/vstup`, `data/vystup` | vstupní exporty a výstupy (do repozitáře se nenahrávají) |
+| `data/vstup`, `data/vystup` | vstupní exporty a výstupy|
 
 ## Licence
 
